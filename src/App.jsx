@@ -43,6 +43,8 @@ import {
 
 // Automatically handles both localhost and GitHub Pages.
 const logoSrc = `${import.meta.env.BASE_URL}vyom-logo.png`;
+// White version of the logo, for dark backgrounds (header, hero)
+const logoLightSrc = `${import.meta.env.BASE_URL}vyom-logo-light.png`;
 
 /* ==================================================
    A. WEBSITE DATA  (edit texts and lists here)
@@ -1721,100 +1723,115 @@ function App() {
       <SiteBackground />
       <CursorGlow />
 
-      {/* G2. NAVIGATION (sticky) */}
+      {/* G2. NAVIGATION (sticky, compact, see-through)
+          - at the very top: fully transparent, nothing behind it
+          - after you scroll: a soft dark "glass" strip so the links stay
+            readable over the white boxes
+          To make it even smaller change the py-* values on the <nav> line.
+          To change the glass darkness change bg-[#07152a]/60 below. */}
       <header
-        className={`sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur-xl transition-shadow duration-300 ${
-          scrolled ? "shadow-lg shadow-slate-900/10" : ""
+        className={`sticky top-0 z-50 border-b transition-all duration-300 ${
+          scrolled
+            ? "border-white/10 bg-[#07152a]/60 shadow-lg shadow-black/20 backdrop-blur-xl"
+            : "border-transparent bg-transparent"
         }`}
       >
-        <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 md:px-8">
+        <nav
+          className={`mx-auto flex max-w-7xl items-center justify-between px-5 transition-all duration-300 md:px-8 ${
+            scrolled ? "py-1.5" : "py-2.5"
+          }`}
+        >
 
+          {/* G2a. logo + name */}
           <a
             href="#home"
             onClick={() => setMobileMenu(false)}
-            className="flex items-center gap-3"
+            className="flex items-center gap-2.5"
           >
             <img
-              src={logoSrc}
+              src={logoLightSrc}
               alt="Vyom Academy logo"
-              className="h-14 w-14 object-contain"
+              className="logo-glow-sm h-10 w-10 object-contain"
             />
 
             <div>
-              <h1 className="flex flex-wrap items-baseline gap-x-2 text-lg font-extrabold tracking-wide text-[#102B50] sm:text-xl">
+              <h1 className="flex flex-wrap items-baseline gap-x-2 text-base font-extrabold tracking-wide text-white sm:text-lg">
                 VYOM ACADEMY
-                <span className="hidden text-xs font-semibold tracking-normal text-slate-500 sm:inline">
+                <span className="hidden text-[11px] font-semibold tracking-normal text-blue-100/60 sm:inline">
                   | By DN Marketing
                 </span>
               </h1>
 
-              <p className="text-[9px] font-bold tracking-[2.5px] text-[#B28A36]">
+              <p className="text-[8px] font-bold tracking-[2px] text-[#D7B45A]">
                 LEARN • INNOVATE • EXCEL
               </p>
             </div>
           </a>
 
-          <div className="hidden items-center gap-7 xl:flex">
+          {/* G2b. links (desktop) */}
+          <div className="hidden items-center gap-6 xl:flex">
             {navItems.map(([label, link]) => (
               <a
                 key={label}
                 href={link}
-                className="group relative text-sm font-medium text-slate-600 transition hover:text-[#B28A36]"
+                className="group relative text-[13px] font-medium text-blue-50/85 transition hover:text-[#E9CD83]"
               >
                 {label}
-                <span className="absolute -bottom-1 left-0 h-0.5 w-0 bg-[#D7B45A] transition-all duration-300 group-hover:w-full" />
+                <span className="absolute -bottom-1 left-0 h-0.5 w-0 bg-linear-to-r from-[#D7B45A] to-[#F28C28] transition-all duration-300 group-hover:w-full" />
               </a>
             ))}
           </div>
 
-          <div className="hidden items-center gap-2 xl:flex">
+          {/* G2c. buttons (desktop) */}
+          <div className="hidden items-center gap-1.5 xl:flex">
             <button
               onClick={() => openAuth("Trainer")}
-              className="rounded-lg px-4 py-3 text-sm font-semibold text-[#102B50] transition hover:bg-slate-100"
+              className="rounded-lg px-3.5 py-2 text-[13px] font-semibold text-white transition hover:bg-white/10"
             >
               Trainer Login
             </button>
 
             <button
               onClick={() => openAuth("Student")}
-              className="rounded-lg border border-[#102B50]/20 px-4 py-3 text-sm font-semibold text-[#102B50] transition hover:border-[#102B50] hover:bg-slate-50"
+              className="rounded-lg border border-white/25 px-3.5 py-2 text-[13px] font-semibold text-white transition hover:border-[#D7B45A] hover:bg-white/10"
             >
               Student Login
             </button>
 
             <button
               onClick={() => openAuth("Student", "register")}
-              className="rounded-lg bg-[#D7B45A] px-5 py-3 text-sm font-bold text-[#102B50] shadow-lg shadow-[#D7B45A]/30 transition hover:-translate-y-0.5 hover:bg-[#E9CD83]"
+              className="rounded-lg bg-[#D7B45A] px-4 py-2 text-[13px] font-bold text-[#102B50] shadow-lg shadow-[#D7B45A]/30 transition hover:-translate-y-0.5 hover:bg-[#E9CD83]"
             >
               Enroll Now
             </button>
           </div>
 
+          {/* G2d. menu button (phone / tablet) */}
           <button
             onClick={() => setMobileMenu(!mobileMenu)}
-            className="rounded-lg border border-slate-200 p-2 text-[#102B50] xl:hidden"
+            className="rounded-lg border border-white/25 p-1.5 text-white xl:hidden"
             aria-label="Toggle navigation"
           >
-            {mobileMenu ? <X size={24} /> : <Menu size={24} />}
+            {mobileMenu ? <X size={22} /> : <Menu size={22} />}
           </button>
         </nav>
 
-        {/* MOBILE NAVIGATION */}
+        {/* G2e. MOBILE NAVIGATION */}
         <AnimatePresence>
           {mobileMenu && (
             <motion.div
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              className="overflow-hidden border-t border-slate-200 bg-white xl:hidden"
+              className="overflow-hidden border-t border-white/10 bg-[#07152a]/90 backdrop-blur-xl xl:hidden"
             >
-              <div className="flex flex-col gap-1 px-6 py-5">
+              <div className="flex flex-col gap-1 px-6 py-4">
                 {navItems.map(([label, link]) => (
                   <a
                     key={label}
                     href={link}
                     onClick={() => setMobileMenu(false)}
-                    className="rounded-lg px-3 py-3 font-medium text-slate-700 hover:bg-slate-100"
+                    className="rounded-lg px-3 py-2.5 text-sm font-medium text-blue-50 hover:bg-white/10"
                   >
                     {label}
                   </a>
@@ -1825,7 +1842,7 @@ function App() {
                     setMobileMenu(false);
                     openAuth("Student", "register");
                   }}
-                  className="mt-3 rounded-lg bg-[#D7B45A] px-4 py-3 font-bold text-[#102B50]"
+                  className="mt-3 rounded-lg bg-[#D7B45A] px-4 py-2.5 text-sm font-bold text-[#102B50]"
                 >
                   Enroll Now
                 </button>
@@ -1835,7 +1852,7 @@ function App() {
                     setMobileMenu(false);
                     openAuth("Trainer");
                   }}
-                  className="rounded-lg border border-[#102B50] px-4 py-3 font-semibold text-[#102B50]"
+                  className="rounded-lg border border-white/30 px-4 py-2.5 text-sm font-semibold text-white"
                 >
                   Trainer Login
                 </button>
@@ -1845,12 +1862,12 @@ function App() {
                     setMobileMenu(false);
                     openAuth("Student");
                   }}
-                  className="rounded-lg bg-[#102B50] px-4 py-3 font-semibold text-white"
+                  className="rounded-lg border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white"
                 >
                   Student Login
                 </button>
 
-                <p className="pt-3 text-center text-xs font-medium text-slate-400">
+                <p className="pt-3 text-center text-xs font-medium text-blue-100/50">
                   Vyom Academy | By DN Marketing
                 </p>
               </div>
@@ -1968,36 +1985,44 @@ function App() {
             </motion.div>
           </div>
 
-          {/* LOGO CARD */}
+          {/* G3c. LOGO WITH GLOW
+              The logo is now transparent (no white card). Behind it:
+                .logo-glow       wide gold/orange halo that slowly pulses
+                .logo-glow-core  small bright centre
+              and .logo-glow-img adds a glowing edge around the logo itself.
+              All three are defined in src/index.css (section "LOGO GLOW").
+              The whole thing floats, tilts toward the mouse, and the logo
+              wiggles (faster on hover). */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1, delay: 0.25 }}
             className="relative mx-auto w-full max-w-md"
           >
-            {/* Pulsing gold halo */}
-            <div className="animate-glow absolute -inset-6 rounded-[2.5rem] bg-[#D7B45A]/25 blur-[70px]" />
-
-            {/* Floating logo card: floats up/down, tilts toward the mouse,
-                and the logo itself wiggles (faster on hover) */}
             <div className="animate-float relative">
-              <TiltCard className="relative overflow-hidden rounded-3xl border border-[#D7B45A]/40 bg-white px-5 py-5 shadow-[0_30px_80px_-20px_rgba(215,180,90,0.45)] ring-1 ring-white/20 sm:px-8 sm:py-7">
-                <img
-                  src={logoSrc}
-                  alt="Vyom Academy original logo"
-                  className="animate-wiggle h-72 w-full scale-110 cursor-pointer object-contain md:h-[390px]"
-                />
+              <TiltCard className="relative px-2 py-2 sm:px-6 sm:py-4">
 
-                <div className="mt-3 border-t border-slate-200 pt-5 text-center">
-                  <h3 className="text-2xl font-extrabold tracking-wide text-[#102B50]">
+                <div className="relative">
+                  <div className="logo-glow" />
+                  <div className="logo-glow-core" />
+
+                  <img
+                    src={logoLightSrc}
+                    alt="Vyom Academy logo"
+                    className="logo-glow-img animate-wiggle relative h-72 w-full cursor-pointer object-contain md:h-[380px]"
+                  />
+                </div>
+
+                <div className="relative mt-5 border-t border-white/15 pt-5 text-center">
+                  <h3 className="text-2xl font-extrabold tracking-wide text-white">
                     VYOM ACADEMY
                   </h3>
 
-                  <p className="mt-2 text-xs font-bold tracking-[3px] text-[#B28A36]">
+                  <p className="mt-2 text-xs font-bold tracking-[3px] text-[#D7B45A]">
                     LEARN • INNOVATE • EXCEL
                   </p>
 
-                  <p className="mt-3 text-[11px] font-semibold tracking-wide text-slate-400">
+                  <p className="mt-3 text-[11px] font-semibold tracking-wide text-blue-100/60">
                     By DN Marketing
                   </p>
                 </div>
